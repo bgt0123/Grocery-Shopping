@@ -1,0 +1,689 @@
+openapi: 3.0.3
+
+info:
+  title: GroceryShopping API
+  description: |
+    REST API for a simple grocery shopping list application.
+    Focus is on clean architecture, REST principles (RMM Level 2)
+    and maintainable structure.
+    
+    **RMM Level 2 Compliance:**
+    - Resource-oriented URIs
+    - Proper HTTP verbs (GET, POST, PUT, DELETE)
+    - Comprehensive HTTP status codes
+    - Location headers for resource creation
+    - Content negotiation via application/json
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: Users
+    description: User management operations
+  - name: Shopping Lists
+    description: Shopping list operations
+  - name: Items
+    description: Shopping list item operations
+
+paths:
+
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      description: Creates a new user in the system
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+            examples:
+              validUser:
+                summary: Valid user creation
+                value:
+                  name: "John Doe"
+      responses:
+        '201':
+          description: User successfully created
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI of the newly created user
+              example: /users/123e4567-e89b-12d3-a456-426614174000
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                createdUser:
+                  value:
+                    id: "123e4567-e89b-12d3-a456-426614174000"
+                    name: "John Doe"
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                emptyName:
+                  value:
+                    status: 400
+                    error: "Bad Request"
+                    message: "Name cannot be empty"
+                    timestamp: "2026-01-26T10:30:00Z"
+        '409':
+          description: User with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+        - Users
+      summary: Get all users
+      description: Retrieves a list of all users in the system
+      operationId: getAllUsers
+      responses:
+        '200':
+          description: List of users successfully retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+              examples:
+                userList:
+                  value:
+                    - id: "123e4567-e89b-12d3-a456-426614174000"
+                      name: "John Doe"
+                    - id: "987fcdeb-51a2-43f7-8abc-123456789def"
+                      name: "Jane Smith"
+
+  /users/{userId}:
+    get:
+      tags:
+        - Users
+      summary: Get user by ID
+      description: Retrieves a specific user by their unique identifier
+      operationId: getUserById
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: User found and returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                userNotFound:
+                  value:
+                    status: 404
+                    error: "Not Found"
+                    message: "User with ID 123e4567-e89b-12d3-a456-426614174000 not found"
+                    timestamp: "2026-01-26T10:30:00Z"
+
+    delete:
+      tags:
+        - Users
+      summary: Delete user
+      description: Deletes a user and all associated shopping lists
+      operationId: deleteUser
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204':
+          description: User successfully deleted
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/{userId}/shopping-lists:
+    post:
+      tags:
+        - Shopping Lists
+      summary: Create a shopping list for a user
+      description: Creates a new shopping list owned by the specified user
+      operationId: createShoppingList
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShoppingListRequest'
+            examples:
+              validList:
+                value:
+                  name: "Weekly Groceries"
+      responses:
+        '201':
+          description: Shopping list successfully created
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI of the newly created shopping list
+              example: /shopping-lists/456e7890-e12b-34c5-d678-901234567890
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingList'
+              examples:
+                createdList:
+                  value:
+                    id: "456e7890-e12b-34c5-d678-901234567890"
+                    ownerId: "123e4567-e89b-12d3-a456-426614174000"
+                    name: "Weekly Groceries"
+                    items: []
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+        - Shopping Lists
+      summary: Get all shopping lists of a user
+      description: Retrieves all shopping lists owned by the specified user
+      operationId: getShoppingListsForUser
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: List of shopping lists successfully retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShoppingList'
+              examples:
+                shoppingLists:
+                  value:
+                    - id: "456e7890-e12b-34c5-d678-901234567890"
+                      ownerId: "123e4567-e89b-12d3-a456-426614174000"
+                      name: "Weekly Groceries"
+                      items:
+                        - id: "789abc12-def3-4567-8901-234567890abc"
+                          name: "Milk"
+                          quantity: 2
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shopping-lists/{shoppingListId}:
+    get:
+      tags:
+        - Shopping Lists
+      summary: Get shopping list by ID
+      description: Retrieves a specific shopping list with all its items
+      operationId: getShoppingListById
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+      responses:
+        '200':
+          description: Shopping list found and returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingList'
+        '404':
+          description: Shopping list not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Shopping Lists
+      summary: Update shopping list
+      description: Updates the name of an existing shopping list
+      operationId: updateShoppingList
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShoppingListRequest'
+            examples:
+              updateName:
+                value:
+                  name: "Monthly Groceries"
+      responses:
+        '200':
+          description: Shopping list successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingList'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Shopping list not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Shopping Lists
+      summary: Delete shopping list
+      description: Deletes a shopping list and all its items
+      operationId: deleteShoppingList
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+      responses:
+        '204':
+          description: Shopping list successfully deleted
+        '404':
+          description: Shopping list not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shopping-lists/{shoppingListId}/items:
+    post:
+      tags:
+        - Items
+      summary: Add item to shopping list
+      description: Adds a new item to an existing shopping list
+      operationId: addItem
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateItemRequest'
+            examples:
+              validItem:
+                value:
+                  name: "Bread"
+                  quantity: 2
+      responses:
+        '201':
+          description: Item successfully added
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI of the newly created item
+              example: /shopping-lists/456e7890-e12b-34c5-d678-901234567890/items/789abc12-def3-4567-8901-234567890abc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+              examples:
+                createdItem:
+                  value:
+                    id: "789abc12-def3-4567-8901-234567890abc"
+                    name: "Bread"
+                    quantity: 2
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidQuantity:
+                  value:
+                    status: 400
+                    error: "Bad Request"
+                    message: "Quantity must be at least 1"
+                    timestamp: "2026-01-26T10:30:00Z"
+        '404':
+          description: Shopping list not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+        - Items
+      summary: Get items of shopping list
+      description: Retrieves all items from a specific shopping list
+      operationId: getItems
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+      responses:
+        '200':
+          description: List of items successfully retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+              examples:
+                itemList:
+                  value:
+                    - id: "789abc12-def3-4567-8901-234567890abc"
+                      name: "Bread"
+                      quantity: 2
+                    - id: "def45678-9012-3456-789a-bcdef0123456"
+                      name: "Milk"
+                      quantity: 1
+        '404':
+          description: Shopping list not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /shopping-lists/{shoppingListId}/items/{itemId}:
+    put:
+      tags:
+        - Items
+      summary: Update item
+      description: Updates an existing item in a shopping list
+      operationId: updateItem
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateItemRequest'
+            examples:
+              updateQuantity:
+                value:
+                  name: "Bread"
+                  quantity: 3
+      responses:
+        '200':
+          description: Item successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Shopping list or item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Items
+      summary: Remove item from shopping list
+      description: Deletes an item from a shopping list
+      operationId: deleteItem
+      parameters:
+        - $ref: '#/components/parameters/ShoppingListId'
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '204':
+          description: Item successfully deleted
+        '404':
+          description: Shopping list or item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: Unique identifier of the user
+      schema:
+        type: string
+        format: uuid
+      example: "123e4567-e89b-12d3-a456-426614174000"
+
+    ShoppingListId:
+      name: shoppingListId
+      in: path
+      required: true
+      description: Unique identifier of the shopping list
+      schema:
+        type: string
+        format: uuid
+      example: "456e7890-e12b-34c5-d678-901234567890"
+
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      description: Unique identifier of the item
+      schema:
+        type: string
+        format: uuid
+      example: "789abc12-def3-4567-8901-234567890abc"
+
+  schemas:
+
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the user
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        name:
+          type: string
+          description: Name of the user
+          minLength: 1
+          maxLength: 100
+          example: "John Doe"
+
+    CreateUserRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Name of the user
+          minLength: 1
+          maxLength: 100
+          example: "John Doe"
+
+    ShoppingList:
+      type: object
+      required:
+        - id
+        - ownerId
+        - name
+        - items
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the shopping list
+          example: "456e7890-e12b-34c5-d678-901234567890"
+        ownerId:
+          type: string
+          format: uuid
+          description: ID of the user who owns this shopping list
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        name:
+          type: string
+          description: Name of the shopping list
+          minLength: 1
+          maxLength: 100
+          example: "Weekly Groceries"
+        items:
+          type: array
+          description: List of items in this shopping list
+          items:
+            $ref: '#/components/schemas/Item'
+
+    CreateShoppingListRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Name of the shopping list
+          minLength: 1
+          maxLength: 100
+          example: "Weekly Groceries"
+
+    UpdateShoppingListRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: New name for the shopping list
+          minLength: 1
+          maxLength: 100
+          example: "Monthly Groceries"
+
+    Item:
+      type: object
+      required:
+        - id
+        - name
+        - quantity
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the item
+          example: "789abc12-def3-4567-8901-234567890abc"
+        name:
+          type: string
+          description: Name of the item
+          minLength: 1
+          maxLength: 100
+          example: "Bread"
+        quantity:
+          type: integer
+          description: Quantity of the item
+          minimum: 1
+          maximum: 999
+          example: 2
+
+    CreateItemRequest:
+      type: object
+      required:
+        - name
+        - quantity
+      properties:
+        name:
+          type: string
+          description: Name of the item
+          minLength: 1
+          maxLength: 100
+          example: "Bread"
+        quantity:
+          type: integer
+          description: Quantity of the item
+          minimum: 1
+          maximum: 999
+          example: 2
+
+    UpdateItemRequest:
+      type: object
+      required:
+        - name
+        - quantity
+      properties:
+        name:
+          type: string
+          description: New name for the item
+          minLength: 1
+          maxLength: 100
+          example: "Whole Grain Bread"
+        quantity:
+          type: integer
+          description: New quantity for the item
+          minimum: 1
+          maximum: 999
+          example: 3
+
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - error
+        - message
+        - timestamp
+      properties:
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        error:
+          type: string
+          description: HTTP status text
+          example: "Bad Request"
+        message:
+          type: string
+          description: Detailed error message
+          example: "Name cannot be empty"
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp when the error occurred
+          example: "2026-01-26T10:30:00Z"
+        path:
+          type: string
+          description: API path where the error occurred
+          example: "/users"
