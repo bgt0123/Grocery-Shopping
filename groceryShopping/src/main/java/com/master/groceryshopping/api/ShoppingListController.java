@@ -2,7 +2,8 @@ package com.master.groceryshopping.api;
 
 import com.master.groceryshopping.application.dto.shoppinglist.CreateShoppingListRequest;
 import com.master.groceryshopping.application.dto.shoppinglist.ShoppingListDto;
-import com.master.groceryshopping.domain.service.ShoppingListApplicationService;
+import com.master.groceryshopping.application.mapper.ShoppingListMapper;
+import com.master.groceryshopping.application.service.ShoppingListApplicationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,15 +27,16 @@ public class ShoppingListController {
             @RequestBody CreateShoppingListRequest request
     ) {
         var list = service.create(userId, request.name());
+
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ShoppingListDto.from(list));
+                .body(ShoppingListMapper.toDto(list));
     }
 
     @GetMapping
     public List<ShoppingListDto> getAll(@PathVariable UUID userId) {
         return service.getAllForUser(userId)
                 .stream()
-                .map(ShoppingListDto::from)
+                .map(ShoppingListMapper::toDto)
                 .toList();
     }
 }

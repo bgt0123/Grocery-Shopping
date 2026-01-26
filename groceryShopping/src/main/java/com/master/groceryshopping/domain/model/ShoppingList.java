@@ -1,24 +1,37 @@
 package com.master.groceryshopping.domain.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class ShoppingList {
 
     private final UUID id;
     private final UUID ownerId;
-    private final String name;
+    private String name;
     private final List<Item> items = new ArrayList<>();
 
     public ShoppingList(UUID id, UUID ownerId, String name) {
-        this.id = id;
-        this.ownerId = ownerId;
-        this.name = name;
+        this.id = Objects.requireNonNull(id, "id must not be null");
+        this.ownerId = Objects.requireNonNull(ownerId, "ownerId must not be null");
+        this.name = Objects.requireNonNull(name, "name must not be null");
+    }
+
+    public void rename(String newName) {
+        this.name = Objects.requireNonNull(newName, "name must not be null");
     }
 
     public void addItem(Item item) {
+        Objects.requireNonNull(item, "item must not be null");
         items.add(item);
+    }
+
+    public void removeItem(UUID itemId) {
+        items.removeIf(item -> item.getId().equals(itemId));
+    }
+
+    public Optional<Item> findItem(UUID itemId) {
+        return items.stream()
+                .filter(item -> item.getId().equals(itemId))
+                .findFirst();
     }
 
     public UUID getId() {
@@ -34,6 +47,6 @@ public class ShoppingList {
     }
 
     public List<Item> getItems() {
-        return items;
+        return Collections.unmodifiableList(items);
     }
 }
