@@ -28,6 +28,9 @@ public class ItemEntity {
     @Column(nullable = false)
     private int quantity;
 
+    @Column(nullable = false)
+    private String note;
+
     @Column(name = "shopping_list_id")
     private UUID shoppingListId;
 }

@@ -18,14 +18,12 @@ public class User {
     private String name;
     private final List<ShoppingList> shoppingLists;
 
-    // Constructor for creating new user
     public User(String name) {
         this.id = UUID.randomUUID();
         this.shoppingLists = new ArrayList<>();
         setName(name);
     }
 
-    // Constructor for reconstituting from persistence
     public User(UUID id, String name, List<ShoppingList> shoppingLists) {
         this.id = id;
         this.name = name;

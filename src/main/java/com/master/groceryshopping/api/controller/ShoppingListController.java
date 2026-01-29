@@ -75,7 +75,6 @@ public class ShoppingListController {
                 .path("/{id}")
                 .buildAndExpand(item.id())
                 .toUri();
-        
         return ResponseEntity.created(location).body(item);
     }
 

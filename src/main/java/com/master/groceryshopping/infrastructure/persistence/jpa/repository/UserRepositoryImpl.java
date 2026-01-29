@@ -48,6 +48,6 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean existsById(UUID id) {
-        return jpaUserRepository.existsById(id);
+        return !jpaUserRepository.existsById(id);
     }
 }

@@ -25,7 +25,7 @@ public class ShoppingListEntity {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = false)
     private UserEntity owner;
 
     @Column(nullable = false, length = 100)
@@ -34,7 +34,4 @@ public class ShoppingListEntity {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "shopping_list_id")
     private List<ItemEntity> items = new ArrayList<>();
-
-    @Column(length = 500)
-    private String noteText;
 }

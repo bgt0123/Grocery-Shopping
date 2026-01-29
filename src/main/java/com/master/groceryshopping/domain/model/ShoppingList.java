@@ -18,9 +18,7 @@ public class ShoppingList {
     private final UUID ownerId;
     private String name;
     private final List<Item> items;
-    private Note note;
 
-    // Constructor for creating new shopping list
     public ShoppingList(UUID ownerId, String name) {
         this.id = UUID.randomUUID();
         this.ownerId = ownerId;
@@ -28,13 +26,11 @@ public class ShoppingList {
         setName(name);
     }
 
-    // Constructor for reconstituting from persistence
-    public ShoppingList(UUID id, UUID ownerId, String name, List<Item> items, Note note) {
+    public ShoppingList(UUID id, UUID ownerId, String name, List<Item> items) {
         this.id = id;
         this.ownerId = ownerId;
         this.name = name;
         this.items = items != null ? new ArrayList<>(items) : new ArrayList<>();
-        this.note = note;
     }
 
     public void setName(String name) {
@@ -68,18 +64,8 @@ public class ShoppingList {
         item.setQuantity(newQuantity);
     }
 
-    public void setNote(Note note) {
-        this.note = note;
-    }
-
     public List<Item> getItems() {
         return Collections.unmodifiableList(items);
-    }
-
-    public int getTotalItemCount() {
-        return items.stream()
-                .mapToInt(Item::getQuantity)
-                .sum();
     }
 
     @Override

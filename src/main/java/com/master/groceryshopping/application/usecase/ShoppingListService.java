@@ -2,6 +2,7 @@ package com.master.groceryshopping.application.usecase;
 
 import com.master.groceryshopping.application.dto.ItemDto;
 import com.master.groceryshopping.application.dto.ShoppingListDto;
+import com.master.groceryshopping.application.mapper.ShoppingListDtoMapper;
 import com.master.groceryshopping.domain.exception.ItemNotFoundException;
 import com.master.groceryshopping.domain.exception.ShoppingListNotFoundException;
 import com.master.groceryshopping.domain.exception.UserNotFoundException;
@@ -26,6 +27,7 @@ public class ShoppingListService {
 
     private final ShoppingListRepository shoppingListRepository;
     private final UserRepository userRepository;
+    private final ShoppingListDtoMapper shoppingListDtoMapper;
 
     public ShoppingListDto.ShoppingListResponse createShoppingList(
             UUID userId, 
@@ -36,14 +38,14 @@ public class ShoppingListService {
         
         ShoppingList shoppingList = new ShoppingList(userId, request.name());
         ShoppingList savedList = shoppingListRepository.save(shoppingList);
-        return mapToResponse(savedList);
+        return shoppingListDtoMapper.toResponse(savedList);
     }
 
     @Transactional(readOnly = true)
     public ShoppingListDto.ShoppingListResponse getShoppingListById(UUID shoppingListId) {
         ShoppingList shoppingList = shoppingListRepository.findById(shoppingListId)
                 .orElseThrow(() -> new ShoppingListNotFoundException(shoppingListId));
-        return mapToResponse(shoppingList);
+        return shoppingListDtoMapper.toResponse(shoppingList);
     }
 
     @Transactional(readOnly = true)
@@ -51,10 +53,9 @@ public class ShoppingListService {
         if (userRepository.existsById(userId)) {
             throw new UserNotFoundException(userId);
         }
-        
-        return shoppingListRepository.findByOwnerId(userId).stream()
-                .map(this::mapToResponse)
-                .toList();
+
+        List<ShoppingList> shoppingLists = shoppingListRepository.findByOwnerId(userId);
+        return shoppingListDtoMapper.toResponseList(shoppingLists);
     }
 
     public ShoppingListDto.ShoppingListResponse updateShoppingList(
@@ -65,7 +66,7 @@ public class ShoppingListService {
         
         shoppingList.setName(request.name());
         ShoppingList updatedList = shoppingListRepository.save(shoppingList);
-        return mapToResponse(updatedList);
+        return shoppingListDtoMapper.toResponse(updatedList);
     }
 
     public void deleteShoppingList(UUID shoppingListId) {
@@ -83,7 +84,7 @@ public class ShoppingListService {
         shoppingList.addItem(item);
         shoppingListRepository.save(shoppingList);
         
-        return new ItemDto(item.getId(), item.getName(), item.getQuantity());
+        return new ItemDto(item.getId(), item.getName(), item.getQuantity(), item.getNote());
     }
 
     @Transactional(readOnly = true)
@@ -92,7 +93,7 @@ public class ShoppingListService {
                 .orElseThrow(() -> new ShoppingListNotFoundException(shoppingListId));
         
         return shoppingList.getItems().stream()
-                .map(item -> new ItemDto(item.getId(), item.getName(), item.getQuantity()))
+                .map(item -> new ItemDto(item.getId(), item.getName(), item.getQuantity(), item.getNote()))
                 .toList();
     }
 
@@ -111,7 +112,7 @@ public class ShoppingListService {
                 .findFirst()
                 .orElseThrow(() -> new ItemNotFoundException(itemId));
         
-        return new ItemDto(updatedItem.getId(), updatedItem.getName(), updatedItem.getQuantity());
+        return new ItemDto(updatedItem.getId(), updatedItem.getName(), updatedItem.getQuantity(), updatedItem.getNote());
     }
 
     public void deleteItem(UUID shoppingListId, UUID itemId) {
@@ -120,18 +121,5 @@ public class ShoppingListService {
         
         shoppingList.removeItem(itemId);
         shoppingListRepository.save(shoppingList);
-    }
-
-    private ShoppingListDto.ShoppingListResponse mapToResponse(ShoppingList shoppingList) {
-        List<ItemDto> items = shoppingList.getItems().stream()
-                .map(item -> new ItemDto(item.getId(), item.getName(), item.getQuantity()))
-                .toList();
-        
-        return new ShoppingListDto.ShoppingListResponse(
-                shoppingList.getId(),
-                shoppingList.getOwnerId(),
-                shoppingList.getName(),
-                items
-        );
     }
 }

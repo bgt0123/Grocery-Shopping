@@ -1,7 +1,6 @@
 package com.master.groceryshopping.infrastructure.mapper;
 
 import com.master.groceryshopping.domain.model.Item;
-import com.master.groceryshopping.domain.model.Note;
 import com.master.groceryshopping.domain.model.ShoppingList;
 import com.master.groceryshopping.infrastructure.persistence.jpa.entity.ItemEntity;
 import com.master.groceryshopping.infrastructure.persistence.jpa.entity.ShoppingListEntity;
@@ -27,7 +26,6 @@ public class ShoppingListMapper {
         entity.setOwner(owner);
         entity.setName(shoppingList.getName());
         entity.setItems(itemsToEntities(shoppingList.getItems()));
-        entity.setNoteText(shoppingList.getNote() != null ? shoppingList.getNote().text() : null);
         
         return entity;
     }
@@ -36,17 +34,12 @@ public class ShoppingListMapper {
         if (entity == null) {
             return null;
         }
-        
-        Note note = (entity.getNoteText() != null && !entity.getNoteText().trim().isEmpty()) 
-            ? new Note(entity.getNoteText()) 
-            : null;
-        
+
         return new ShoppingList(
             entity.getId(),
             entity.getOwner().getId(),
             entity.getName(),
-            itemsToDomain(entity.getItems()),
-            note
+            itemsToDomain(entity.getItems())
         );
     }
 
@@ -71,7 +64,8 @@ public class ShoppingListMapper {
         return new Item(
             entity.getId(),
             entity.getName(),
-            entity.getQuantity()
+            entity.getQuantity(),
+            entity.getNote()
         );
     }
 

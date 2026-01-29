@@ -6,17 +6,7 @@ info:
     REST API for a simple grocery shopping list application.
     Focus is on clean architecture, REST principles (RMM Level 2)
     and maintainable structure.
-    
-    **RMM Level 2 Compliance:**
-    - Resource-oriented URIs
-    - Proper HTTP verbs (GET, POST, PUT, DELETE)
-    - Comprehensive HTTP status codes
-    - Location headers for resource creation
-    - Content negotiation via application/json
   version: 1.0.0
-  contact:
-    name: API Support
-    email: support@example.com
 
 servers:
   - url: http://localhost:8080

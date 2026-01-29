@@ -1,6 +1,6 @@
 # Grocery Shopping App
 
-Eine REST API für die Verwaltung von Einkaufslisten, entwickelt als Universitätsprojekt für "Methoden und Techniken professioneller Programmierung".
+Eine REST API für die Verwaltung von Einkaufslisten.
 
 ## Projektübersicht
 

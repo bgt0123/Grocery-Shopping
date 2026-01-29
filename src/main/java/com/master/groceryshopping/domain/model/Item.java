@@ -14,19 +14,19 @@ public class Item {
     private final UUID id;
     private String name;
     private int quantity;
+    private String note;
 
-    // Constructor for creating new item
     public Item(String name, int quantity) {
         this.id = UUID.randomUUID();
         setName(name);
         setQuantity(quantity);
     }
 
-    // Constructor for reconstituting from persistence
-    public Item(UUID id, String name, int quantity) {
+    public Item(UUID id, String name, int quantity, String note) {
         this.id = id;
         this.name = name;
         this.quantity = quantity;
+        this.note = note;
     }
 
     public void setName(String name) {
@@ -47,20 +47,6 @@ public class Item {
             throw new DomainException("Item quantity cannot exceed 999");
         }
         this.quantity = quantity;
-    }
-
-    public void increaseQuantity(int amount) {
-        if (amount < 1) {
-            throw new DomainException("Amount must be positive");
-        }
-        setQuantity(this.quantity + amount);
-    }
-
-    public void decreaseQuantity(int amount) {
-        if (amount < 1) {
-            throw new DomainException("Amount must be positive");
-        }
-        setQuantity(this.quantity - amount);
     }
 
     @Override

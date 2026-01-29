@@ -8,16 +8,19 @@ import java.util.UUID;
 public record ItemDto(
     UUID id,
     String name,
-    int quantity
+    int quantity,
+    String note
 ) {
 
     public record CreateItemRequest(
         String name,
-        int quantity
+        int quantity,
+        String note
     ) {}
 
     public record UpdateItemRequest(
         String name,
-        int quantity
+        int quantity,
+        String note
     ) {}
 }
