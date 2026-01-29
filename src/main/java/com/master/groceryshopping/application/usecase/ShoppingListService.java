@@ -30,7 +30,7 @@ public class ShoppingListService {
     public ShoppingListDto.ShoppingListResponse createShoppingList(
             UUID userId, 
             ShoppingListDto.CreateShoppingListRequest request) {
-        if (!userRepository.existsById(userId)) {
+        if (userRepository.existsById(userId)) {
             throw new UserNotFoundException(userId);
         }
         
@@ -48,7 +48,7 @@ public class ShoppingListService {
 
     @Transactional(readOnly = true)
     public List<ShoppingListDto.ShoppingListResponse> getShoppingListsForUser(UUID userId) {
-        if (!userRepository.existsById(userId)) {
+        if (userRepository.existsById(userId)) {
             throw new UserNotFoundException(userId);
         }
         

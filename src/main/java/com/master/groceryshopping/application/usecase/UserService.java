@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * Application service for user-related use cases.
@@ -45,7 +44,7 @@ public class UserService {
     }
 
     public void deleteUser(UUID userId) {
-        if (!userRepository.existsById(userId)) {
+        if (userRepository.existsById(userId)) {
             throw new UserNotFoundException(userId);
         }
         userRepository.deleteById(userId);
