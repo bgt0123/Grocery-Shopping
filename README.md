@@ -11,21 +11,11 @@ Diese Anwendung demonstriert eine saubere, professionelle Backend-Architektur mi
 - **H2 In-Memory Database** für einfaches Testing
 
 ## Architektur
-
 ```
-┌─────────────────────────────────────────┐
-│           API Layer (REST)              │
-│    Controllers, Exception Handling      │
-├─────────────────────────────────────────┤
-│        Application Layer                │
-│      Use Cases, DTOs, Services          │
-├─────────────────────────────────────────┤
-│      Infrastructure Layer               │
-│   JPA Entities, Repositories, Mappers   │
-├─────────────────────────────────────────┤
-│          Domain Layer                   │
-│  Business Logic, Domain Models (pure)   │
-└─────────────────────────────────────────┘
+API Layer (REST): Controllers, Exception Handling
+Application Layer: Use Cases, DTOs, Services          
+Infrastructure Layer: JPA Entities, Repositories, Mappers   
+Domain Layer: Business Logic, Domain Models (pure)   
 ```
 
 **Kernprinzipien:**
